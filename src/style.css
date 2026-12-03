@@ -97,3 +97,8 @@ body:not(.in-story) dialog{color:#1a1142}
 .in-story .story-toolbar .zone-button{width:auto;height:auto;border-radius:20px;padding:7px 9px;font:inherit;white-space:nowrap}
 dialog select{max-width:100%;margin-left:8px}
 @media(max-width:390px){.report-settings{gap:4px}.in-story .story-toolbar .zone-button{padding-inline:5px}.in-story .story-toolbar .source-badge{letter-spacing:0;padding-inline:4px}}
+.import-guide ol{padding-left:1.25rem}
+.import-guide li,.import-guide p,.import-guide summary{font-size:14px;line-height:1.55}
+.import-guide summary{cursor:pointer;font-weight:600}
+.import-guide .import-actions{margin:22px 0 12px;flex-wrap:wrap;gap:12px}
+.import-guide a{text-underline-offset:3px}

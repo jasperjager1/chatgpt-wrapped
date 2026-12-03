@@ -106,5 +106,5 @@ export function contextPreview(names) {
   name,
   count: names.filter(title => Boolean(title.match(pattern))).length,
  })).filter(topic => topic.count).sort((a, b) => b.count - a.count);
- return {...analyze([]), days:null, threads:null, messages:null, prompts:null, tokens:null, topics, source:'preview'};
+ return {...analyze([]), days:null, threads:null, messages:null, prompts:null, topics, source:'preview'};
 }
