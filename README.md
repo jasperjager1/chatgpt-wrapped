@@ -2,7 +2,7 @@
 
 [Open the live app](https://jasperjager1.github.io/chatgpt-wrapped/) · [How to export your ChatGPT data](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data)
 
-Turn your ChatGPT export into a 12-chapter animated year in review. Try the fictional demo right away or make your own recap. The app processes files in your browser and requires no account, API key, or installation.
+Turn your ChatGPT export into a 13-chapter animated year in review. Try the fictional demo right away or make your own recap. The app processes files in your browser and requires no account, API key, or installation.
 
 ## Make your Wrapped
 
@@ -14,13 +14,13 @@ No export yet? Select **Take a peek** for a fictional example. The project previ
 
 ## What it can tell you
 
-| Measures from your export | Estimates and scenarios |
+| Measures from your export | Availability and other details |
 | --- | --- |
 | Conversations started, visible messages and prompts, follow-ups, prompts per chat, and the thread with the most prompts | Favorite themes from overlapping keyword matches |
-| Active days, longest prompt streak, busiest month, weekday, and hour | Approximate visible-text tokens using four characters per token |
-| Longest prompt by whitespace-delimited words and number of prompts containing a question mark | Hypothetical API cost and equivalent monthly payments using rates and price you enter |
+| Active days, longest prompt streak, busiest month, weekday, and hour | Exact time spent on web and app and exact total account tokens are unavailable from the conversation files. |
+| Longest prompt by whitespace-delimited words and number of prompts containing a question mark | ChatGPT Free has a $0 subscription fee. The cost to replicate paid-plan usage is unavailable. |
 
-The selected year includes conversations started in that year and all messages in those conversations. The app uses the current branch where the export identifies it and otherwise counts all exported text nodes. It removes duplicate conversation IDs. Time statistics use your browser’s timezone. The token estimate excludes images, audio, attachments, hidden context, and repeated conversation context. The cost calculator does not measure actual charges or subscription allowances.
+The selected year includes conversations started in that year and all messages in those conversations. The app uses the current branch where the export identifies it and otherwise counts all exported text nodes. It removes duplicate conversation IDs. Time statistics use your browser’s timezone. New-chat counts are exact for the included conversations with valid creation dates. Undated conversations appear under All time. The current calendar year opens by default. For pricing and limits, see the [ChatGPT Free Tier FAQ](https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq).
 
 Files stay in this tab’s memory. Clear imported data or close the tab to discard it. Fonts may load from Google Fonts. The application sends no chat content. For import, the combined conversations JSON limit is 200 MB. Older HTML-only exports are unsupported.
 
