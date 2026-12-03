@@ -1,0 +1,28 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {normalize,analyze,yearsOf,costEstimate} from './analyze.js';
+const time=Date.UTC(2026,5,10,12)/1000;
+const message=(role,text)=>({author:{role},content:{parts:[text]},create_time:time});
+const fixture=[{id:'1',title:'App',create_time:time,current_node:'b',mapping:{root:{parent:null,message:null},a:{parent:'root',message:message('user','write code for a website')},b:{parent:'a',message:message('assistant','Sure, here is the code.')},alternate:{parent:'a',message:message('assistant','unused alternate reply')}}}];
+test('selected branch excludes regenerated replies and duplicate conversations',()=>{const chats=normalize([...fixture,...fixture]);assert.equal(chats.length,1);assert.equal(chats[0].messages.length,2);const s=analyze(chats);assert.equal(s.threads,1);assert.equal(s.prompts,1);assert.equal(s.messages,2);assert.equal(s.days,1);assert.equal(s.topics[0].name,'Code & creation');assert.equal(s.tokens,Math.ceil(23/4)+Math.ceil(23/4));});
+test('year filter and available years use conversation creation date',()=>{const chats=normalize(fixture);assert.deepEqual(yearsOf(chats),[2026]);assert.equal(analyze(chats,'2025').threads,0);assert.equal(analyze(chats,'2026').threads,1);});
+test('invalid schema and empty exports are distinct',()=>{assert.throws(()=>normalize({foo:[]}));assert.deepEqual(normalize([]),[]);assert.deepEqual(normalize({conversations:[]}),[]);});
+test('missing timestamps and multimodal parts do not fabricate counts',()=>{const s=analyze(normalize([{messages:[{role:'user',content:{parts:[{image:'x'},'how does this work?']}}]}]));assert.equal(s.peak,null);assert.equal(s.days,0);assert.equal(s.prompts,1);});
+test('cost scenario uses separate rates and never assumes plan price',()=>{assert.deepEqual(costEstimate({inputTokens:1e6,outputTokens:2e6},1,2,10),{cost:5,months:.5});assert.equal(costEstimate({inputTokens:1,outputTokens:1},0,0,0).months,null);});
+test('cyclic mappings terminate safely',()=>{const data=[{current_node:'a',mapping:{a:{parent:'b',message:message('user','hello')},b:{parent:'a',message:message('assistant','hi')}}}];assert.equal(normalize(data)[0].messages.length,2);});
+test('null timestamps stay unavailable and only appear in All time',()=>{const chats=normalize([{create_time:null,messages:[{role:'user',create_time:null,content:{parts:['hello']}}]}]);assert.deepEqual(yearsOf(chats),[]);const stats=analyze(chats);assert.equal(stats.threads,1);assert.equal(stats.days,0);assert.equal(stats.peak,null);assert.equal(analyze(chats,'1969').threads,0);assert.equal(analyze(chats,'1970').threads,0);});
+
+test('activity counts local-date streaks and follow-ups independently', () => {
+  const date = day => new Date(2026, 5, day, 12).getTime() / 1000;
+  const prompt = (text, day) => ({role:'user', text, date:date(day)});
+  const stats = analyze([
+    {messages:[prompt('Why?', 1), prompt('Tell me more', 2), prompt('And more still', 2)]},
+    {messages:[prompt('And then?', 4)]},
+  ]);
+  assert.equal(stats.streak, 2);
+  assert.equal(stats.longestThread, 3);
+  assert.equal(stats.followUps, 2);
+  assert.equal(stats.busiestMonthCount, 4);
+  assert.equal(stats.questionPrompts, 2);
+  assert.equal(stats.longestWords, 3);
+});

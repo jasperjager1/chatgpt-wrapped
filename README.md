@@ -1,2 +1,42 @@
-# chatgpt-wrapped
-An animated year in review from your ChatGPT export, processed in your browser.
+# ChatGPT Wrapped
+
+[Open the live app](https://jasperjager1.github.io/chatgpt-wrapped/) · [How to export your ChatGPT data](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data)
+
+Turn your ChatGPT export into a 12-chapter animated year in review. Try the fictional demo right away or make your own recap. The app processes files in your browser and requires no account, API key, or installation.
+
+## Make your Wrapped
+
+1. In ChatGPT, open **Settings → Data controls → Export data**. Download the export when it is ready. See [OpenAI’s official instructions](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data) if the setting is unavailable.
+2. In the app, select **Get my Wrapped**, then choose the export ZIP or select the extracted conversations JSON files together. You can also drop the files onto the page.
+3. Pick a year or **All time**. Swipe, use the arrow keys, or select **Play**. On the final card, choose **Save my recap** to download a text summary.
+
+No export yet? Select **Take a peek** for a fictional example. The project preview uses only names you type and shows topic guesses without usage figures.
+
+## What it can tell you
+
+| Measures from your export | Estimates and scenarios |
+| --- | --- |
+| Conversations started, visible messages and prompts, follow-ups, prompts per chat, and the thread with the most prompts | Favorite themes from overlapping keyword matches |
+| Active days, longest prompt streak, busiest month, weekday, and hour | Approximate visible-text tokens using four characters per token |
+| Longest prompt by whitespace-delimited words and number of prompts containing a question mark | Hypothetical API cost and equivalent monthly payments using rates and price you enter |
+
+The selected year includes conversations started in that year and all messages in those conversations. The app uses the current branch where the export identifies it and otherwise counts all exported text nodes. It removes duplicate conversation IDs. Time statistics use your browser’s timezone. The token estimate excludes images, audio, attachments, hidden context, and repeated conversation context. The cost calculator does not measure actual charges or subscription allowances.
+
+Files stay in this tab’s memory. Clear imported data or close the tab to discard it. Fonts may load from Google Fonts. The application sends no chat content. For import, the combined conversations JSON limit is 200 MB. Older HTML-only exports are unsupported.
+
+## Run locally or host a copy
+
+Use Node.js 22 or newer.
+
+```sh
+git clone https://github.com/jasperjager1/chatgpt-wrapped.git
+cd chatgpt-wrapped
+npm ci
+npm run dev
+```
+
+Open the local URL printed in the terminal. Run `npm test` for the automated checks or `npm run build` for a static build in `dist/`.
+
+To host a fork on GitHub Pages, go to **Settings → Pages**, choose **Deploy from a branch**, then select **main** and **/docs**. The prebuilt app is already in `docs/`. After changing the source, run `npm run build:pages` and commit the updated `docs/` files. See [GitHub’s Pages setup guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
+Independent project. Not affiliated with OpenAI or Spotify.
