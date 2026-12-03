@@ -25,3 +25,20 @@ test('activity counts local-date streaks and follow-ups independently', () => {
   assert.equal(stats.questionPrompts, 2);
   assert.equal(stats.longestWords, 3);
 });
+
+test('annual activity follows message dates, including follow-ups in older chats', () => {
+  const date = (year, month, day) => new Date(year, month, day, 12).getTime() / 1000;
+  const old = date(2025, 11, 31), next = date(2026, 0, 1);
+  const chats = [
+    {title:'An older chat',date:old,messages:[{role:'user',text:'hello',date:old},{role:'user',text:'more code, code, code',date:next}]},
+    {title:'An empty new chat',date:next,messages:[]},
+  ];
+  const stats = analyze(chats, 2026);
+  assert.equal(stats.threads, 1);
+  assert.equal(stats.prompts, 1);
+  assert.equal(stats.followUps, 1);
+  assert.equal(stats.deepest.title, 'An older chat');
+  assert.equal(stats.topics[0].count, 1);
+  assert.equal(stats.months[0], 1);
+  assert.deepEqual(yearsOf(chats.slice(0, 1)), [2026, 2025]);
+});

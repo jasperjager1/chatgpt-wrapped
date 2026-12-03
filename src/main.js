@@ -9,27 +9,113 @@ const icon=`<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const source=()=>stats.source==='demo'?'DEMO · FICTIONAL DATA':stats.source==='preview'?'PREVIEW · PROJECT CONTEXT ONLY':'YOUR IMPORT · LOCAL DATA';
 function shell(body){app.innerHTML=`<header><a href="#" class="brand" aria-label="Wrapped home">${icon}<span>wrapped</span><span class="for">for ChatGPT</span></a><nav><button data-action="method">How it works ↗</button><span class="nav-year">THE ${new Date().getFullYear()} EDITION</span><button class="import-small" data-action="import">Import your chats <span>↗</span></button></nav></header>${body}<input id="file" type="file" multiple accept=".json,.zip,application/json,application/zip" hidden><div id="toast" role="status" aria-live="polite"></div><footer><span>YOUR PROMPTS. YOUR PLOT TWIST.</span><span>Independent project. Not affiliated with OpenAI or Spotify.</span><button data-action="clear">Clear imported data ↗</button></footer>`;bind();}
-function home(){view='home';stop();shell(`<main class="landing"><div class="eyebrow"><span class="live-dot"></span> YOU HAD QUESTIONS. A LOT OF THEM.</div><div class="hero-layout"><section class="hero-copy"><h1>Your year.<br>Your prompts.<br><em>Your lore.</em></h1><p>The big ideas. The tiny spirals. The “one last question”<br class="desktop"> that became 47. Meet your year in ChatGPT.</p><div class="cta-row"><button class="primary" data-action="${chats?'resume':'import'}">${chats?'Resume my Wrapped':'Get my Wrapped'} <span>↗</span></button><button class="text-button" data-action="demo">Take a peek <span>→</span></button></div><div class="privacy"><span>⌁</span> Just you and your data. Processed in your browser.</div></section><section class="art" aria-label="Illustrated demo Wrapped card"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="floating-pill">a little curious. a lot of tabs.</div><div class="wrapped-card"><div class="card-top"><span>YOUR ${new Date().getFullYear()}<br>IN CHATGPT</span>${icon}</div><div class="card-title">Curiosity<br>had a <i>year.</i></div><div class="star-art">✳</div><div class="card-bottom"><span>247 <small>CONVERSATIONS</small></span><span class="mini-tag">DEMO<br>EDITION ↗</span></div></div><span class="art-caption">THE RECAP YOU DIDN’T KNOW YOU NEEDED.</span><div class="spark spark-one">✦</div><div class="spark spark-two">✳</div></section></div><div class="feature-strip"><div><span>01 / THE RECEIPTS</span><h3>Every “quick question.”</h3><p>Conversations, prompts, and your peak hours.</p></div><div><span>02 / THE OBSESSIONS</span><h3>Your personal rabbit holes.</h3><p>The topics that kept you coming back.</p></div><div><span>03 / THE MAIN CHARACTER</span><h3>A very you kind of recap.</h3><p>Big stats. Small roasts. Zero judgment. Mostly.</p></div><button class="preview-link" data-action="preview">Preview with your own<br>project names ↗</button></div></main>`);}
-function slides(){
- const top=stats.topics[0]?.name||'Uncharted territory';
- const privatePreview=stats.source==='preview';
+function home(){view='home';document.body.classList.remove('in-story');stop();shell(`<main class="landing"><div class="eyebrow"><span class="live-dot"></span> YOU HAD QUESTIONS. A LOT OF THEM.</div><div class="hero-layout"><section class="hero-copy"><h1>Your year.<br>Your prompts.<br><em>Your lore.</em></h1><p>See the chats you started, the streaks you kept and the rabbit holes you went down.</p><div class="cta-row"><button class="primary" data-action="${chats?'resume':'import'}">${chats?'Resume my Wrapped':'Get my Wrapped'} <span>↗</span></button><button class="text-button" data-action="demo">Take a peek <span>→</span></button></div><div class="privacy"><span>⌁</span> Just you and your data. Processed in your browser.</div></section><section class="art" aria-label="Illustrated demo Wrapped card"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="floating-pill">a little curious. a lot of tabs.</div><div class="wrapped-card"><div class="card-top"><span>YOUR ${new Date().getFullYear()}<br>IN CHATGPT</span>${icon}</div><div class="card-title">Curiosity<br>had a <i>year.</i></div><div class="star-art">✳</div><div class="card-bottom"><span>247 <small>CONVERSATIONS</small></span><span class="mini-tag">DEMO<br>EDITION ↗</span></div></div><span class="art-caption">THE RECAP YOU DIDN’T KNOW YOU NEEDED.</span><div class="spark spark-one">✦</div><div class="spark spark-two">✳</div></section></div><div class="feature-strip"><div><span>01 / THE RECEIPTS</span><h3>Every “quick question.”</h3><p>Conversations, prompts, and your peak hours.</p></div><div><span>02 / THE OBSESSIONS</span><h3>Your personal rabbit holes.</h3><p>The topics that kept you coming back.</p></div><div><span>03 / THE MAIN CHARACTER</span><h3>A very you kind of recap.</h3><p>Big stats. Small roasts. Zero judgment. Mostly.</p></div><button class="preview-link" data-action="preview">Preview with your own<br>project names ↗</button></div></main>`);}
+function slides() {
+ const year = stats.year === 'all' ? 'All time' : String(stats.year);
+ if (stats.source === 'preview') {
+  return [{theme:'heat', title:'Your project mix.', topics:true, note:'Theme guesses from the project names you entered.'}];
+ }
  const chapters = [
- {theme:'lime',tag:'THE OPENING CREDITS',title:'You and AI.<br>A whole <i>thing.</i>',sub:'Some years have a soundtrack. Yours had a prompt history.',metric:stats.source==='preview'?'Your project mix':String(stats.year==='all'?'All time':stats.year),foot:'Let’s revisit the rabbit holes. ↓',art:'✳'},
- {theme:'purple',tag:'COUNTED FROM CHAT HISTORY',title:stats.year==='all'?'Every new chat.':`New chats<br><i>in ${esc(stats.year)}.</i>`,metric:fmt(stats.threads),label:'new chats in this period',sub:stats.source==='demo'?'Narrator: it was rarely just one.':'Counted from the conversations in your export.',foot:stats.source==='demo'?'Fictional demo data.':stats.year==='all'?'Includes chats without a usable creation date.':`Uses conversation creation dates in your local timezone. ${stats.undatedThreads ? fmt(stats.undatedThreads)+' undated chats appear under All time.' : 'Coverage depends on which chats are in your export.'}`,art:'↗'},
- {theme:'orange',tag:'02 / YOUR PERSONAL RABBIT HOLES',title:'You had<br><i>interests.</i>',sub:`Your leading theme: ${top}. A casual interest with a very full calendar.`,topics:true,foot:stats.source==='preview'?'Themes estimated from project names you entered.':'Themes estimated with keyword matches in your prompts. Topics can overlap.',art:'✦'},
- {theme:'blue',tag:'TOTAL CHATGPT TOKENS',title:'How many<br><i>tokens?</i>',label:'Exact account total unavailable',sub:'Your conversation export contains chat history. It does not provide a complete token ledger for your ChatGPT account.',foot:'An exact total needs account-level usage records.',art:'≋'},
- {theme:'ink',tag:'WEB + APP TIME',title:'How long<br><i>were you here?</i>',label:'Exact minutes unavailable',sub:'Message timestamps show when activity happened. Total time also needs recorded intervals across the website and app.',foot:'This export does not contain a complete record of foreground time.',art:'◷'},
- {theme:'pink',tag:'04 / YOUR PROMPT PERSONALITY',title:stats.peak===null?'Time is<br>a mystery.':stats.peak>=22||stats.peak<5?'The midnight<br><i>“what if.”</i>':'Curiosity<br>kept office hours.',metric:stats.peak===null?'No timestamp data':`${stats.peak===0?12:stats.peak>12?stats.peak-12:stats.peak}${stats.peak>=12?'pm':'am'}`,label:'busiest hour for prompts',sub:stats.peak===null?'Import chats with timestamps to discover your peak hour.':'Apparently, this is when your brain opens its 38th tab.',foot:'Based on user message timestamps in this browser’s local timezone.',art:'☾'},
- {theme:'acid',tag:'THE FOLLOW-UPS',title:'And another<br><i>thing.</i>',metric:fmt(stats.followUps),label:'follow-up prompts',sub:`${fmt(stats.messages)} visible messages in total. ${stats.averagePrompts==null?'':stats.averagePrompts.toFixed(1)+' prompts per chat in conversations you prompted.'}`,foot:'Every user text message after the first one in its conversation counts as a follow-up.',art:'↻'},
- {theme:'ink',tag:'THE MARATHON',title:'Some chats<br><i>had seasons.</i>',metric:fmt(stats.longestThread),label:'prompts in your deepest thread',sub:'At some point, this became a series.',foot:'Selected conversation branches and visible user text only.',art:'∞'},
- {theme:'orange',tag:'THE BUSIEST MONTH',title:'You were really<br><i>in your era.</i>',metric:stats.busiestMonth??'—',label:'your busiest month',sub:stats.busiestMonthCount==null?'Prompt timestamps are unavailable.':`${fmt(stats.busiestMonthCount)} prompts that month. Your busiest day of the week was ${stats.busiestWeekday}.`,foot:'Months and weekdays use the browser’s timezone.',art:'▦',smallMetric:true},
- {theme:'blue',tag:'THE STREAK',title:'Back at it.<br><i>Again.</i>',metric:fmt(stats.streak),label:'days in your longest prompt streak',sub:'The calendar says you made this a habit.',foot:'Consecutive local dates with at least one visible text prompt.',art:'⚡'},
- {theme:'purple',tag:'THE ESSAY',title:'You sent<br><i>the brief.</i>',metric:fmt(stats.longestWords),label:'words in your longest prompt',sub:`${fmt(stats.questionPrompts)} of your prompts contained a question mark. The rest still had opinions.`,foot:'Words are counted by whitespace. A question mark is a punctuation count.',art:'¶'},
- {theme:'cream',tag:'WITHOUT A SUBSCRIPTION',title:'What would<br><i>it cost?</i>',metric:'$0',label:'ChatGPT Free subscription fee',sub:'The exact cost of replicating your paid-plan usage is unavailable. ChatGPT Free has different limits and features, and API usage is billed separately.',foot:'The $0 figure is the Free plan fee.',art:'$'},
- {theme:'lime',tag:'THE FINAL RECEIPT',title:'Stay curious.<br><i>Get weirder.</i>',sub:'Same brain. Bigger rabbit holes. See you in the next chat.',summary:true,foot:'Your year in prompts. Independently wrapped.',art:'✳'}];
- return privatePreview ? [chapters[0], chapters[2]] : chapters;
+  {theme:'electric', title:'Your year<br>in prompts.', big:year, kind:'intro',
+   note:stats.source === 'demo' ? 'A fictional year in ChatGPT.' : 'A recap of the chat history you imported.'},
+  {theme:'orchid', title:'It started with<br>a new chat.', big:fmt(stats.threads), label:'new chats started',
+   note:stats.undatedThreads && stats.year !== 'all' ? `${fmt(stats.undatedThreads)} chats without dates are included only in All time.` : 'Counted by the creation date in your export.'},
+ ];
+ if (stats.prompts) chapters.push(
+  {theme:'acid', title:'You had<br>questions.', big:fmt(stats.prompts), label:'text prompts you sent',
+   note:`${fmt(stats.followUps)} were follow-ups. “One more thing” was doing a lot of work.`},
+ );
+ if (stats.streak) chapters.push(
+  {theme:'electric', title:'Back tomorrow.<br>And tomorrow.', big:fmt(stats.streak), label:'days in your longest prompt streak',
+   note:`You sent text prompts on ${fmt(stats.days)} different days in this period.`},
+  {theme:'heat', title:'When curiosity<br>peaked.', big:stats.busiestMonth, kind:'month', label:`${fmt(stats.busiestMonthCount)} prompts in your busiest month`,
+   chart:stats.year !== 'all', note:`Your busiest hour started at ${hourLabel(stats.peak)} local time.`},
+ );
+ if (stats.deepest.turns) chapters.push(
+  {theme:'orchid', title:'This chat<br>had seasons.', big:fmt(stats.deepest.turns), label:'prompts in one conversation',
+   note:stats.deepest.title || 'Your deepest thread in this period.'},
+  {theme:'heat', title:'You sent<br>the brief.', big:fmt(stats.longestWords), label:'words in your longest text prompt',
+   note:'A word count from the text you sent.'},
+ );
+ if (stats.topics.length) chapters.push(
+  {theme:'acid', title:'Your recurring<br>rabbit holes.', topics:true,
+   note:'Theme guesses. Each prompt counts once per matching theme and can match several themes.'},
+ );
+ chapters.push({theme:'electric', title:'Your Wrapped.', summary:true,
+  note:stats.prompts || stats.threads ? 'Your recap card contains totals and leaves out conversation titles.' : 'No dated chat activity found in this period. Try All time or another year.'});
+ return chapters;
 }
-function story(){view='story';const all=slides(),s=all[index];shell(`<main class="story-wrap"><div class="story-toolbar"><button data-action="home">← Back</button><span class="source-badge">${source()}</span>${chats&&stats.source==='import'?`<label class="year-label">Period <select id="year"><option value="all">All time</option>${reportYears().map(y=>`<option ${String(stats.year)===String(y)?'selected':''}>${y}</option>`).join('')}</select></label>`:'<span>YOUR YEAR, REPLAYED</span>'}</div><div class="progress" aria-label="Slide navigation">${all.map((_,i)=>`<button aria-label="Go to slide ${i+1}" aria-current="${i===index?'step':'false'}" data-slide="${i}" class="${i<index?'seen':i===index?(playing?'current ticking':'current'):''}"></button>`).join('')}</div><section class="story ${s.theme}" data-chapter="${index}" tabindex="0" aria-label="Slide ${index+1} of ${all.length}"><div class="slide-content"><div class="eyebrow">${s.tag}</div><h1>${s.title}</h1>${s.metric?`<div class="metric ${s.smallMetric?'metric-text':''}">${esc(s.metric)}</div>`:''}${s.label?`<div class="metric-label">${esc(s.label)}</div>`:''}<p class="slide-sub">${esc(s.sub)}</p>${s.topics?`<div class="topics">${stats.topics.length?stats.topics.slice(0,4).map((t,i)=>`<div><span>0${i+1}</span><strong>${esc(t.name)}</strong><div class="bar"><i style="width:${100*t.count/stats.topics[0].count}%"></i></div><small>${fmt(t.count)} ${stats.source==='preview'?'projects':'matches'}</small></div>`).join(''):'No topic keywords found. Your curiosity refuses to be categorized.'}</div>`:''}${s.summary?`<div class="summary-grid"><div><b>${fmt(stats.threads)}</b><span>chats</span></div><div><b>${fmt(stats.prompts)}</b><span>prompts</span></div><div><b>${fmt(stats.days)}</b><span>active days</span></div></div><button class="dark-button" data-action="download">Save my recap ↓</button>`:''}<div class="slide-note">${s.foot}</div></div><div class="slide-art" aria-hidden="true">${s.art}</div><span class="slide-brand">wrapped <small>for ChatGPT</small></span></section><div class="story-controls"><span>${String(index+1).padStart(2,'0')} <small>/ ${String(all.length).padStart(2,'0')}</small></span><span class="keyboard-hint">← → to explore · space to play or pause</span><div><button data-action="prev" aria-label="Previous slide" ${index===0?'disabled':''}>←</button><button data-action="play" aria-label="${playing?'Pause':'Play'} slideshow">${playing?'Ⅱ':'▷'}</button><button data-action="next" aria-label="Next slide" ${index===all.length-1?'disabled':''}>→</button></div></div></main>`);bindStoryGestures();if(chats&&stats.source==='import')document.querySelector('#year').value=stats.year;}
+
+function hourLabel(hour) {
+ return hour === null ? 'an unknown time' : `${hour % 12 || 12}:00 ${hour < 12 ? 'AM' : 'PM'}`;
+}
+
+function monthChart() {
+ const max = Math.max(...stats.months,1);
+ return `<div class="month-chart" role="img" aria-label="${stats.months.map((count, month) => `${month+1}: ${count} prompts`).join(', ')}">${stats.months.map((count, month) => `<div title="${count} prompts"><i style="--height:${100*count/max}%"></i><span>${'JFMAMJJASOND'[month]}</span></div>`).join('')}</div>`;
+}
+
+function story() {
+ view = 'story';
+ document.body.classList.add('in-story');
+ const all = slides();
+ index = Math.min(index, all.length - 1);
+ const chapter = all[index];
+ const imported = stats.source === 'import';
+ shell(`<main class="story-wrap ${chapter.theme}">
+  <div class="story-toolbar"><button data-action="home" aria-label="Exit story">×</button><span class="source-badge">${source()}</span>
+  ${imported ? `<label class="year-label"><span class="sr-only">Period</span><select id="year"><option value="all">All time</option>${reportYears().map(year=>`<option>${year}</option>`).join('')}</select></label>` : '<button data-action="method" aria-label="How it works">?</button>'}</div>
+  <div class="progress" aria-label="Slide navigation">${all.map((_,i)=>`<button aria-label="Go to slide ${i+1}" aria-current="${i===index?'step':'false'}" data-slide="${i}" class="${i<index?'seen':i===index?(playing?'current ticking':'current'):''}"></button>`).join('')}</div>
+  <section class="story ${chapter.kind ?? ''}" tabindex="0" aria-label="Slide ${index+1} of ${all.length}">
+   <div class="story-pattern" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+   <div class="slide-content"><h1>${chapter.title}</h1>
+   ${chapter.big ? `<div class="metric" aria-live="polite">${esc(chapter.big)}</div>` : ''}
+   ${chapter.label ? `<p class="metric-label">${esc(chapter.label)}</p>` : ''}
+   ${chapter.chart ? monthChart() : ''}
+   ${chapter.topics ? `<ol class="rank-list">${stats.topics.map(topic => `<li><strong>${esc(topic.name)}</strong><span>${fmt(topic.count)} ${stats.source==='preview'?'projects':'prompts'}</span></li>`).join('') || '<li>No matching themes found.</li>'}</ol>` : ''}
+   ${chapter.summary ? `<div class="summary-grid"><div><b>${fmt(stats.threads)}</b><span>new chats</span></div><div><b>${fmt(stats.prompts)}</b><span>text prompts</span></div><div><b>${fmt(stats.days)}</b><span>prompt days</span></div></div><div class="save-actions"><button class="dark-button" data-action="card">Save recap image ↓</button><button data-action="download">Text recap</button></div>` : ''}
+   <p class="slide-note">${esc(chapter.note)}</p></div>
+  </section>
+  <div class="story-controls"><button data-action="prev" aria-label="Previous slide" ${index===0?'disabled':''}>←</button><button data-action="play" aria-label="${playing?'Pause':'Play'} slideshow">${playing?'Ⅱ':'▷'}</button><button data-action="next" aria-label="Next slide" ${index===all.length-1?'disabled':''}>→</button></div>
+ </main>`);
+ if (imported) document.querySelector('#year').value = stats.year;
+ bindStoryGestures();
+ if (playing) scheduleAdvance();
+}
+
+function saveCard() {
+ const canvas = document.createElement('canvas');
+ canvas.width = 1080;
+ canvas.height = 1350;
+ const ctx = canvas.getContext('2d');
+ ctx.fillStyle = '#4122e8';
+ ctx.fillRect(0,0,1080,1350);
+ ctx.strokeStyle = '#cafe42';
+ ctx.lineWidth = 24;
+ for (const radius of [310,365,420]) {
+  ctx.beginPath(); ctx.arc(1000,100, radius,0,Math.PI*2); ctx.stroke();
+ }
+ ctx.fillStyle = '#ffffff';
+ ctx.font = 'bold 44px system-ui';
+ ctx.fillText(stats.source === 'demo' ? 'FICTIONAL DEMO' : 'CHATGPT WRAPPED',80,130);
+ ctx.font = 'bold 126px system-ui';
+ ctx.fillText(String(stats.year === 'all' ? 'All time' : stats.year),75,340);
+ const rows = [[stats.threads,'new chats'],[stats.prompts,'text prompts'],[stats.days,'prompt days']];
+ for (const [i,[value,label]] of rows.entries()) {
+  const y = 540 + i * 230;
+  ctx.fillStyle = '#cafe42'; ctx.font = 'bold 105px system-ui'; ctx.fillText(fmt(value),75,y);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 39px system-ui'; ctx.fillText(label,80,y+58);
+ }
+ ctx.font = '30px system-ui';
+ ctx.fillText(stats.source === 'demo' ? 'Illustrative numbers' : 'Based on imported conversation history',80,1250);
+ canvas.toBlob(blob => {
+  if (!blob) return;
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = 'chatgpt-wrapped.png'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+ }, 'image/png');
+}
 function showContextPreview() {
  const dialog = document.createElement('dialog');
  dialog.innerHTML = `<form><h2>Preview your project mix</h2><label>One project name per line<textarea required rows="5" maxlength="4000" placeholder="Python game\n3D printing ideas"></textarea></label><div class="cta-row"><button class="primary">See my preview</button><button type="button" data-close>Cancel</button></div></form>`;
@@ -53,6 +139,12 @@ function bindStoryGestures() {
   const point = event.changedTouches[0];
   touch = event.target.closest('button,input,select') ? null : point;
  }, {passive:true});
+ card.addEventListener('click', event => {
+  if (!event.detail || event.target.closest('button,a,input,select') || window.getSelection()?.toString()) return;
+  const rect = card.getBoundingClientRect();
+  const side = (event.clientX - rect.left) / rect.width;
+  if (side < .25 || side > .75) move(side < .25 ? -1 : 1);
+ });
  card.addEventListener('touchend', event => {
   if (!touch) return;
   const end = event.changedTouches[0];
@@ -63,11 +155,31 @@ function bindStoryGestures() {
  }, {passive:true});
 }
 
-function stop(){playing=false;clearInterval(timer);}
+function stop(){playing=false;clearTimeout(timer);}
 function move(n){index=Math.max(0,Math.min(slides().length-1,index+n));if(index===slides().length-1)stop();story();}
-function start(data){stop();stats={...data};index=0;story();}
+function start(data) {
+ stop();
+ stats = {...data};
+ index = 0;
+ if (data.source !== 'preview' && !matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+ else story();
+}
+function play() {
+ playing = true;
+ story();
+}
+function scheduleAdvance() {
+ clearTimeout(timer);
+ timer = setTimeout(() => {
+  if (document.hidden || document.querySelector('dialog') || document.activeElement.matches('input,select')) {
+   scheduleAdvance();
+   return;
+  }
+  move(1);
+ }, 8000);
+}
 function toast(msg){const el=document.querySelector('#toast');el.textContent=msg;el.classList.add('visible');setTimeout(()=>el?.classList.remove('visible'),7000);}
-function method(){stop();const dialog=document.createElement('dialog');dialog.innerHTML=`<button class="close" aria-label="Close">×</button><div class="eyebrow">A LITTLE TRANSPARENCY</div><h2>Bring the chats.<br>We’ll bring the confetti.</h2><ol><li>Request a data export from <a href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data" target="_blank" rel="noreferrer">ChatGPT’s data controls</a>.</li><li>Choose the downloaded ZIP or the extracted <b>conversations JSON</b> files.</li><li>Explore your recap. Imported text stays in memory in this browser tab.</li></ol><h3>What the export can verify</h3><p>Thread and visible text-message counts come from the export. When available, the selected conversation branch is used; otherwise all exported nodes are counted. A year filter selects chats created in that year, including their messages. Topic matches are a simple keyword estimate. Hours use your browser’s timezone.</p><p>Exact account tokens and time spent on the web and app are unavailable from conversation history. ChatGPT Free has a $0 subscription fee with its own limits. Recreating paid-plan usage has no exact price in the export.</p><p>The demo uses fictional numbers. The optional project preview uses the project names you enter. No imported content is sent to a server or stored persistently.</p><button class="primary" id="dialog-import">Import my export ↗</button>`;document.body.append(dialog);dialog.showModal();dialog.querySelector('.close').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.querySelector('#dialog-import').onclick=()=>{dialog.close();document.querySelector('#file').click();};}
+function method(){stop();if(view==='story')story();const dialog=document.createElement('dialog');dialog.innerHTML=`<button class="close" aria-label="Close">×</button><div class="eyebrow">A LITTLE TRANSPARENCY</div><h2>Bring the chats.<br>We’ll bring the confetti.</h2><ol><li>Request a data export from <a href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data" target="_blank" rel="noreferrer">ChatGPT’s data controls</a>.</li><li>Choose the downloaded ZIP or the extracted <b>conversations JSON</b> files.</li><li>Explore your recap. Imported text stays in memory in this browser tab.</li></ol><h3>What the export can verify</h3><p>Thread and visible text-message counts come from the export. When available, the selected conversation branch is used; otherwise all exported nodes are counted. A year counts new chats by creation date and prompt activity by message date. Undated records appear under All time. Counts cover the imported files. Topic matches are a simple keyword estimate. Hours use your browser’s timezone.</p><p>Exact account tokens and time spent on the web and app are unavailable from conversation history. ChatGPT Free has a $0 subscription fee with its own limits. Recreating paid-plan usage has no exact price in the export.</p><p>The demo uses fictional numbers. The optional project preview uses the project names you enter. No imported content is sent to a server or stored persistently.</p><button class="primary" id="dialog-import">Import my export ↗</button>`;document.body.append(dialog);dialog.showModal();dialog.querySelector('.close').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.querySelector('#dialog-import').onclick=()=>{dialog.close();document.querySelector('#file').click();};}
 async function importFile(selection) {
  const files = [...selection];
  if (!files.length) return;
@@ -87,8 +199,8 @@ async function importFile(selection) {
  }
 }
 
-function download(){const s=stats;const lines=[`CHATGPT WRAPPED · ${s.year}`,source(),'',`Conversations: ${fmt(s.threads)}`,`Prompts: ${fmt(s.prompts)}`,`Active days: ${fmt(s.days)}`,`Longest streak: ${fmt(s.streak)} days`,`Busiest month: ${s.busiestMonth??'Unavailable'}`,`Busiest weekday: ${s.busiestWeekday??'Unavailable'}`,`Follow-ups: ${fmt(s.followUps)}`,`Deepest chat: ${fmt(s.longestThread)} prompts`,`Longest prompt: ${fmt(s.longestWords)} words`,'Total ChatGPT tokens: Unavailable from conversation export','Total time on web and app: Unavailable from conversation export','ChatGPT Free subscription fee: $0','Cost to replicate paid-plan usage: Unavailable',`Leading theme: ${s.topics[0]?.name||'Unclassified'}`,'','Topics use keyword estimates. New-chat counts cover the imported export. Import counts reflect available selected branches. Demo numbers are fictional; project-preview counts are unavailable.'];const blob=new Blob([lines.join('\n')],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-chatgpt-wrapped.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Recap saved. It includes the data and estimate labels.');}
-function bind(){document.querySelector('.brand').onclick=e=>{e.preventDefault();home();};document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{switch(b.dataset.action){case 'import':document.querySelector('#file').click();break;case 'resume':start(analyze(chats,new Date().getFullYear()));break;case 'demo':start(demo);break;case 'preview':showContextPreview();break;case 'method':method();break;case 'home':home();break;case 'prev':move(-1);break;case 'next':move(1);break;case 'download':download();break;case 'clear':loadId++;chats=null;stats={...demo};home();toast('Imported data cleared from this experience.');break;case 'play':if(playing){stop();story();}else{if(index===slides().length-1)index=0;playing=true;story();timer=setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog')&&!document.activeElement.matches('input,select'))move(1);},8000);}break;}});document.querySelectorAll('[data-slide]').forEach(b=>b.onclick=()=>{move(+b.dataset.slide-index);});document.querySelector('#file').onchange=e=>importFile(e.target.files);document.querySelector('#year')?.addEventListener('change',e=>{stop();stats=analyze(chats,e.target.value);story();});}
+function download(){const s=stats;const lines=[`CHATGPT WRAPPED · ${s.year}`,source(),'',`Conversations: ${fmt(s.threads)}`,`Prompts: ${fmt(s.prompts)}`,`Active days: ${fmt(s.days)}`,`Longest streak: ${fmt(s.streak)} days`,`Busiest month: ${s.busiestMonth??'Unavailable'}`,`Busiest weekday: ${s.busiestWeekday??'Unavailable'}`,`Follow-ups: ${fmt(s.followUps)}`,`Deepest chat: ${fmt(s.longestThread)} prompts`,`Longest prompt: ${fmt(s.longestWords)} words`,`Leading theme: ${s.topics[0]?.name||'Unclassified'}`,'','Themes use keyword guesses. New chats use creation dates. Prompt stats use message dates. Counts cover the imported files. Import counts reflect available selected branches. Demo numbers are fictional; project-preview counts are unavailable.'];const blob=new Blob([lines.join('\n')],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-chatgpt-wrapped.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Recap saved. It includes the data and estimate labels.');}
+function bind(){document.querySelector('.brand').onclick=e=>{e.preventDefault();home();};document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{switch(b.dataset.action){case 'import':document.querySelector('#file').click();break;case 'resume':start(analyze(chats,new Date().getFullYear()));break;case 'demo':start(demo);break;case 'preview':showContextPreview();break;case 'method':method();break;case 'home':home();break;case 'prev':move(-1);break;case 'next':move(1);break;case 'card':saveCard();break;case 'download':download();break;case 'clear':loadId++;chats=null;stats={...demo};home();toast('Imported data cleared from this experience.');break;case 'play':if(playing){stop();story();}else{if(index===slides().length-1)index=0;play();}break;}});document.querySelectorAll('[data-slide]').forEach(b=>b.onclick=()=>{move(+b.dataset.slide-index);});document.querySelector('#file').onchange=e=>importFile(e.target.files);document.querySelector('#year')?.addEventListener('change',e=>{start(analyze(chats,e.target.value));});}
 document.addEventListener('keydown',e=>{if(view!=='story'||document.querySelector('dialog')||e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();move(1);}if(e.key==='ArrowLeft'){e.preventDefault();move(-1);}if(e.code==='Space'&&!e.target.matches('button,a')){e.preventDefault();document.querySelector('[data-action=play]').click();}});
 document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();importFile(e.dataTransfer.files);});
 home();
