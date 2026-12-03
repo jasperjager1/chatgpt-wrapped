@@ -93,3 +93,7 @@ body:not(.in-story) .floating-pill{background:#e693ff;color:#220b53}
 body:not(.in-story) .orbit{border-color:#8c71d3}
 body:not(.in-story) .spark-two{color:#e693ff}
 body:not(.in-story) dialog{color:#1a1142}
+.report-settings{display:flex;gap:8px;align-items:center}
+.in-story .story-toolbar .zone-button{width:auto;height:auto;border-radius:20px;padding:7px 9px;font:inherit;white-space:nowrap}
+dialog select{max-width:100%;margin-left:8px}
+@media(max-width:390px){.report-settings{gap:4px}.in-story .story-toolbar .zone-button{padding-inline:5px}.in-story .story-toolbar .source-badge{letter-spacing:0;padding-inline:4px}}

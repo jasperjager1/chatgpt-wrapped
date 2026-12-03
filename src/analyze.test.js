@@ -42,3 +42,16 @@ test('annual activity follows message dates, including follow-ups in older chats
   assert.equal(stats.months[0], 1);
   assert.deepEqual(yearsOf(chats.slice(0, 1)), [2026, 2025]);
 });
+
+test('a selected time zone sets the year boundary, peak hour and DST streak', () => {
+  const dates = ['2026-01-01T02:00:00Z', '2026-03-07T16:00:00Z', '2026-03-08T15:00:00Z'];
+  const chats = dates.map(date => ({date, messages:[{role:'user',text:'hello',date}]}));
+  const eastern = analyze(chats, 2026, 'America/New_York');
+  assert.deepEqual(yearsOf(chats, 'America/New_York'), [2026, 2025]);
+  assert.equal(eastern.threads, 2);
+  assert.equal(eastern.prompts, 2);
+  assert.equal(eastern.peak, 11);
+  assert.equal(eastern.streak, 2);
+  assert.equal(analyze(chats, 2025, 'America/New_York').busiestMonth, 'December 2025');
+  assert.equal(analyze(chats, 2026, 'UTC').threads, 3);
+});

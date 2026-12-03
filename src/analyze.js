@@ -1,4 +1,5 @@
 import {activityStats} from './activity.js';
+import {calendarIn, deviceTimeZone} from './time-zone.js';
 
 export const categories = {
   'Code & creation': /\b(code|coding|app|javascript|python|react|website|debug|software|api|game)\b/gi,
@@ -28,23 +29,24 @@ export function normalize(data) {
   return {title:typeof c.title==='string'?c.title:'Untitled chat',date:c.create_time,messages:nodes.map(n=>n?.message).filter(m=>m && !m.metadata?.is_visually_hidden_from_conversation && (!m.recipient || m.recipient === 'all') && ['user','assistant'].includes(m.author?.role||m.role)).map(m=>({role:m.author?.role||m.role,text:textOf(m),date:m.create_time})).filter(m=>m.text.trim())};
  });
 }
-function dateOf(value) { if(value==null || value==='' || !['number','string'].includes(typeof value))return null;const d=new Date(typeof value==='number'?value*1000:value);return Number.isFinite(d.getTime())?d:null; }
-export function yearsOf(chats) {
+export function yearsOf(chats, timeZone = deviceTimeZone) {
+ const dateOf = calendarIn(timeZone);
  const years = new Set();
  for (const chat of chats) {
   const created = dateOf(chat.date);
-  if (created) years.add(created.getFullYear());
+  if (created) years.add(created.getUTCFullYear());
   for (const message of chat.messages) {
    const sent = dateOf(message.date);
-   if (sent) years.add(sent.getFullYear());
+   if (sent) years.add(sent.getUTCFullYear());
   }
  }
  return [...years].sort((a,b) => b-a);
 }
 
-export function analyze(chats, year='all') {
+export function analyze(chats, year='all', timeZone = deviceTimeZone) {
+ const dateOf = calendarIn(timeZone);
  const allTime = year === 'all';
- const inPeriod = value => allTime || dateOf(value)?.getFullYear() === Number(year);
+ const inPeriod = value => allTime || dateOf(value)?.getUTCFullYear() === Number(year);
  const topics = Object.keys(categories).map(name => ({name, count:0}));
  const active = [];
  let undatedMessages = 0;
@@ -72,9 +74,9 @@ export function analyze(chats, year='all') {
   for (const topic of topics) if (text.match(categories[topic.name])) topic.count++;
   const sent = dateOf(date);
   if (!sent) continue;
-  days.add(sent.toLocaleDateString('en-CA'));
-  hours[sent.getHours()]++;
-  months[sent.getMonth()]++;
+  days.add(sent.toISOString().slice(0, 10));
+  hours[sent.getUTCHours()]++;
+  months[sent.getUTCMonth()]++;
  }
  const peak = hours.some(Boolean) ? hours.indexOf(Math.max(...hours)) : null;
  const deepest = active.reduce((best,chat) => {
@@ -82,7 +84,7 @@ export function analyze(chats, year='all') {
   return turns > best.turns ? {turns,title:chat.title} : best;
  }, {turns:0,title:null});
  return {
-  ...activityStats(active,prompts,dateOf), followUps, year, source:'import', peak, months, deepest,
+  ...activityStats(active,prompts,dateOf), followUps, year, timeZone, source:'import', peak, months, deepest,
   threads:chats.filter(chat => inPeriod(chat.date)).length, activeThreads:active.length,
   undatedThreads:chats.filter(chat => !dateOf(chat.date)).length, undatedMessages,
   messages:messages.length, prompts:prompts.length, days:days.size,

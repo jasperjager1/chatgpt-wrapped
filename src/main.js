@@ -1,10 +1,16 @@
+import { calendarIn, deviceTimeZone } from './time-zone.js';
 import { readExport } from './import-data.js';
 import {analyze,yearsOf,demo,contextPreview} from './analyze.js';
 import './style.css';
 let stats={...demo},chats=null,index=0,playing=false,timer=null,view='home',loadId=0;
 const app=document.querySelector('#app');
 const fmt=n=>n==null?'Unavailable':new Intl.NumberFormat('en-US').format(n);
-const reportYears=()=>[...new Set([new Date().getFullYear(), ...yearsOf(chats)])].sort((a,b)=>b-a);
+let timeZone = deviceTimeZone;
+const currentYear = () => calendarIn(timeZone)(Date.now()/1000).getUTCFullYear();
+const reportYears = () => [...new Set([currentYear(), ...yearsOf(chats, timeZone)])].sort((a,b)=>b-a);
+const report = (year = currentYear()) => analyze(chats, year, timeZone);
+const zoneOptions = [...new Set([deviceTimeZone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') ?? [])])];
+
 const icon=`<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2v28M2 16h28M6 6l20 20M6 26L26 6" stroke="currentColor" stroke-width="5"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const source=()=>stats.source==='demo'?'DEMO · FICTIONAL DATA':stats.source==='preview'?'PREVIEW · PROJECT CONTEXT ONLY':'YOUR IMPORT · LOCAL DATA';
@@ -29,7 +35,7 @@ function slides() {
   {theme:'electric', title:'Back tomorrow.<br>And tomorrow.', big:fmt(stats.streak), label:'days in your longest prompt streak',
    note:`You sent text prompts on ${fmt(stats.days)} different days in this period.`},
   {theme:'heat', title:'When curiosity<br>peaked.', big:stats.busiestMonth, kind:'month', label:`${fmt(stats.busiestMonthCount)} prompts in your busiest month`,
-   chart:stats.year !== 'all', note:`Your busiest hour started at ${hourLabel(stats.peak)} local time.`},
+   chart:stats.year !== 'all', note:`Your busiest hour started at ${hourLabel(stats.peak)} ${stats.timeZone ? 'in ' + stats.timeZone : 'local time'}.`},
  );
  if (stats.deepest.turns) chapters.push(
   {theme:'orchid', title:'This chat<br>had seasons.', big:fmt(stats.deepest.turns), label:'prompts in one conversation',
@@ -64,7 +70,7 @@ function story() {
  const imported = stats.source === 'import';
  shell(`<main class="story-wrap ${chapter.theme}">
   <div class="story-toolbar"><button data-action="home" aria-label="Exit story">×</button><span class="source-badge">${source()}</span>
-  ${imported ? `<label class="year-label"><span class="sr-only">Period</span><select id="year"><option value="all">All time</option>${reportYears().map(year=>`<option>${year}</option>`).join('')}</select></label>` : '<button data-action="method" aria-label="How it works">?</button>'}</div>
+  ${imported ? `<div class="report-settings"><button class="zone-button" data-action="time-zone" aria-label="Change time zone" title="${esc(timeZone)}">Time zone</button><label class="year-label"><span class="sr-only">Period</span><select id="year"><option value="all">All time</option>${reportYears().map(year=>`<option>${year}</option>`).join('')}</select></label></div>` : '<button data-action="method" aria-label="How it works">?</button>'}</div>
   <div class="progress" aria-label="Slide navigation">${all.map((_,i)=>`<button aria-label="Go to slide ${i+1}" aria-current="${i===index?'step':'false'}" data-slide="${i}" class="${i<index?'seen':i===index?(playing?'current ticking':'current'):''}"></button>`).join('')}</div>
   <section class="story ${chapter.kind ?? ''}" tabindex="0" aria-label="Slide ${index+1} of ${all.length}">
    <div class="story-pattern" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -107,7 +113,7 @@ function saveCard() {
   ctx.fillStyle = '#ffffff'; ctx.font = 'bold 39px system-ui'; ctx.fillText(label,80,y+58);
  }
  ctx.font = '30px system-ui';
- ctx.fillText(stats.source === 'demo' ? 'Illustrative numbers' : 'Based on imported conversation history',80,1250);
+ ctx.fillText(stats.source === 'demo' ? 'Illustrative numbers' : `Chat history · ${stats.timeZone}`,80,1250);
  canvas.toBlob(blob => {
   if (!blob) return;
   const url = URL.createObjectURL(blob);
@@ -179,7 +185,39 @@ function scheduleAdvance() {
  }, 8000);
 }
 function toast(msg){const el=document.querySelector('#toast');el.textContent=msg;el.classList.add('visible');setTimeout(()=>el?.classList.remove('visible'),7000);}
-function method(){stop();if(view==='story')story();const dialog=document.createElement('dialog');dialog.innerHTML=`<button class="close" aria-label="Close">×</button><div class="eyebrow">A LITTLE TRANSPARENCY</div><h2>Bring the chats.<br>We’ll bring the confetti.</h2><ol><li>Request a data export from <a href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data" target="_blank" rel="noreferrer">ChatGPT’s data controls</a>.</li><li>Choose the downloaded ZIP or the extracted <b>conversations JSON</b> files.</li><li>Explore your recap. Imported text stays in memory in this browser tab.</li></ol><h3>What the export can verify</h3><p>Thread and visible text-message counts come from the export. When available, the selected conversation branch is used; otherwise all exported nodes are counted. A year counts new chats by creation date and prompt activity by message date. Undated records appear under All time. Counts cover the imported files. Topic matches are a simple keyword estimate. Hours use your browser’s timezone.</p><p>Exact account tokens and time spent on the web and app are unavailable from conversation history. ChatGPT Free has a $0 subscription fee with its own limits. Recreating paid-plan usage has no exact price in the export.</p><p>The demo uses fictional numbers. The optional project preview uses the project names you enter. No imported content is sent to a server or stored persistently.</p><button class="primary" id="dialog-import">Import my export ↗</button>`;document.body.append(dialog);dialog.showModal();dialog.querySelector('.close').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.querySelector('#dialog-import').onclick=()=>{dialog.close();document.querySelector('#file').click();};}
+function method(){stop();if(view==='story')story();const dialog=document.createElement('dialog');dialog.innerHTML=`<button class="close" aria-label="Close">×</button><div class="eyebrow">A LITTLE TRANSPARENCY</div><h2>Bring the chats.<br>We’ll bring the confetti.</h2><ol><li>Request a data export from <a href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data" target="_blank" rel="noreferrer">ChatGPT’s data controls</a>.</li><li>Choose the downloaded ZIP or the extracted <b>conversations JSON</b> files.</li><li>Explore your recap. Imported text stays in memory in this browser tab.</li></ol><h3>What the export can verify</h3><p>Thread and visible text-message counts come from the export. When available, the selected conversation branch is used; otherwise all exported nodes are counted. A year counts new chats by creation date and prompt activity by message date. Undated records appear under All time. Counts cover the imported files. Topic matches are a simple keyword estimate. Dates and hours use the time zone selected for this recap.</p><p>Exact account tokens and time spent on the web and app are unavailable from conversation history. ChatGPT Free has a $0 subscription fee with its own limits. Recreating paid-plan usage has no exact price in the export.</p><p>The demo uses fictional numbers. The optional project preview uses the project names you enter. No imported content is sent to a server or stored persistently.</p><button class="primary" id="dialog-import">Import my export ↗</button>`;document.body.append(dialog);dialog.showModal();dialog.querySelector('.close').onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();dialog.querySelector('#dialog-import').onclick=()=>{dialog.close();document.querySelector('#file').click();};}
+function chooseTimeZone(afterImport) {
+ stop();
+ if (!afterImport) story();
+ const dialog = document.createElement('dialog');
+ dialog.innerHTML = `<form><h2>Choose your time zone</h2><p>Dates, busiest hours, months, and streaks all use this zone.</p>
+  <label>Time zone <select name="zone">${zoneOptions.map(zone => `<option value="${esc(zone)}">${esc(zone.replaceAll('_',' '))}${zone === deviceTimeZone ? ' (device)' : ''}</option>`).join('')}</select></label>
+  <div class="cta-row"><button class="primary">${afterImport ? 'Start my recap' : 'Apply time zone'}</button><button type="button" data-cancel>${afterImport ? 'Use current setting' : 'Cancel'}</button></div></form>`;
+ document.body.append(dialog);
+ const form = dialog.querySelector('form');
+ form.elements.zone.value = timeZone;
+ let accepted = false;
+ form.onsubmit = event => {
+  event.preventDefault();
+  timeZone = form.elements.zone.value;
+  accepted = true;
+  dialog.close();
+ };
+ form.querySelector('[data-cancel]').onclick = () => dialog.close();
+ dialog.onclose = () => {
+  dialog.remove();
+  if (afterImport) start(report());
+  else if (accepted) {
+   const year = stats.year === 'all' || reportYears().includes(Number(stats.year)) ? stats.year : currentYear();
+   const chapter = slides()[index].title;
+   stats = report(year);
+   index = Math.max(0, slides().findIndex(slide => slide.title === chapter));
+   story();
+  }
+ };
+ dialog.showModal();
+}
+
 async function importFile(selection) {
  const files = [...selection];
  if (!files.length) return;
@@ -190,8 +228,7 @@ async function importFile(selection) {
   const parsed = await readExport(files);
   if (request !== loadId) return;
   chats = parsed;
-  start(analyze(chats, new Date().getFullYear()));
-  toast(`${fmt(chats.length)} conversations imported. Your recap is ready.`);
+  chooseTimeZone(true);
  } catch (error) {
   if (request !== loadId) return;
   document.querySelector('#file').value = '';
@@ -199,8 +236,8 @@ async function importFile(selection) {
  }
 }
 
-function download(){const s=stats;const lines=[`CHATGPT WRAPPED · ${s.year}`,source(),'',`Conversations: ${fmt(s.threads)}`,`Prompts: ${fmt(s.prompts)}`,`Active days: ${fmt(s.days)}`,`Longest streak: ${fmt(s.streak)} days`,`Busiest month: ${s.busiestMonth??'Unavailable'}`,`Busiest weekday: ${s.busiestWeekday??'Unavailable'}`,`Follow-ups: ${fmt(s.followUps)}`,`Deepest chat: ${fmt(s.longestThread)} prompts`,`Longest prompt: ${fmt(s.longestWords)} words`,`Leading theme: ${s.topics[0]?.name||'Unclassified'}`,'','Themes use keyword guesses. New chats use creation dates. Prompt stats use message dates. Counts cover the imported files. Import counts reflect available selected branches. Demo numbers are fictional; project-preview counts are unavailable.'];const blob=new Blob([lines.join('\n')],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-chatgpt-wrapped.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Recap saved. It includes the data and estimate labels.');}
-function bind(){document.querySelector('.brand').onclick=e=>{e.preventDefault();home();};document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{switch(b.dataset.action){case 'import':document.querySelector('#file').click();break;case 'resume':start(analyze(chats,new Date().getFullYear()));break;case 'demo':start(demo);break;case 'preview':showContextPreview();break;case 'method':method();break;case 'home':home();break;case 'prev':move(-1);break;case 'next':move(1);break;case 'card':saveCard();break;case 'download':download();break;case 'clear':loadId++;chats=null;stats={...demo};home();toast('Imported data cleared from this experience.');break;case 'play':if(playing){stop();story();}else{if(index===slides().length-1)index=0;play();}break;}});document.querySelectorAll('[data-slide]').forEach(b=>b.onclick=()=>{move(+b.dataset.slide-index);});document.querySelector('#file').onchange=e=>importFile(e.target.files);document.querySelector('#year')?.addEventListener('change',e=>{start(analyze(chats,e.target.value));});}
+function download(){const s=stats;const lines=[`CHATGPT WRAPPED · ${s.year}`,source(),...(s.timeZone ? [`Time zone: ${s.timeZone}`] : []),'',`Conversations: ${fmt(s.threads)}`,`Prompts: ${fmt(s.prompts)}`,`Active days: ${fmt(s.days)}`,`Longest streak: ${fmt(s.streak)} days`,`Busiest month: ${s.busiestMonth??'Unavailable'}`,`Busiest weekday: ${s.busiestWeekday??'Unavailable'}`,`Follow-ups: ${fmt(s.followUps)}`,`Deepest chat: ${fmt(s.longestThread)} prompts`,`Longest prompt: ${fmt(s.longestWords)} words`,`Leading theme: ${s.topics[0]?.name||'Unclassified'}`,'','Themes use keyword guesses. New chats use creation dates. Prompt stats use message dates. Counts cover the imported files. Import counts reflect available selected branches. Demo numbers are fictional; project-preview counts are unavailable.'];const blob=new Blob([lines.join('\n')],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-chatgpt-wrapped.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Recap saved. It includes the data and estimate labels.');}
+function bind(){document.querySelector('.brand').onclick=e=>{e.preventDefault();home();};document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{switch(b.dataset.action){case 'import':document.querySelector('#file').click();break;case 'resume':start(report());break;case 'time-zone':chooseTimeZone(false);break;case 'demo':start(demo);break;case 'preview':showContextPreview();break;case 'method':method();break;case 'home':home();break;case 'prev':move(-1);break;case 'next':move(1);break;case 'card':saveCard();break;case 'download':download();break;case 'clear':loadId++;chats=null;stats={...demo};home();toast('Imported data cleared from this experience.');break;case 'play':if(playing){stop();story();}else{if(index===slides().length-1)index=0;play();}break;}});document.querySelectorAll('[data-slide]').forEach(b=>b.onclick=()=>{move(+b.dataset.slide-index);});document.querySelector('#file').onchange=e=>importFile(e.target.files);document.querySelector('#year')?.addEventListener('change',e=>{start(report(e.target.value));});}
 document.addEventListener('keydown',e=>{if(view!=='story'||document.querySelector('dialog')||e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight'){e.preventDefault();move(1);}if(e.key==='ArrowLeft'){e.preventDefault();move(-1);}if(e.code==='Space'&&!e.target.matches('button,a')){e.preventDefault();document.querySelector('[data-action=play]').click();}});
 document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();importFile(e.dataTransfer.files);});
 home();
